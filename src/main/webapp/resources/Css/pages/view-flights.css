@@ -1,0 +1,5 @@
+﻿body { background: #f3f6fb; }
+    .status-card { border: 1px solid #e8edf4; border-radius: 1rem; }
+    .tab-link { text-decoration: none; color: #334155; }
+    .tab-link.active { color: #0d6efd; font-weight: 600; }
+    .soft-info { background: #d9f1fb; border: 1px solid #bde6f8; border-radius: .5rem; }

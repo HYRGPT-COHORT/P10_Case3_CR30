@@ -1,0 +1,27 @@
+﻿.signup-card {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+}
+
+.form-control,
+.form-select,
+.form-control:focus,
+.form-select:focus {
+  border-color: #cbd5e1;
+  color: #1f2937;
+}
+
+.field-error {
+  color: #dc3545;
+  font-size: 0.9rem;
+}
+
+.field-error.is-hidden {
+  display: none;
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+}

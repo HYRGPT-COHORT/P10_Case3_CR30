@@ -1,0 +1,65 @@
+# User DAO
+sql.user.insert=INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)
+sql.user.findById=SELECT user_id, email, password_hash, role FROM users WHERE user_id = ?
+sql.user.findByEmail=SELECT user_id, email, password_hash, role FROM users WHERE email = ?
+sql.user.findAll=SELECT user_id, email, password_hash, role FROM users
+sql.user.update=UPDATE users SET email = ?, password_hash = ?, role = ? WHERE user_id = ?
+sql.user.deleteById=DELETE FROM users WHERE user_id = ?
+sql.user.validateLogin=SELECT user_id, email, password_hash, role FROM users WHERE email = ? AND password_hash = ?
+
+# Flight DAO
+sql.flight.insert=INSERT INTO flight (flight_number, source, destination, departure_time, arrival_time, capacity, price_per_seat) VALUES (?, ?, ?, ?, ?, ?, ?)
+sql.flight.findById=SELECT flight_id, flight_number, source, destination, departure_time, arrival_time, capacity, price_per_seat FROM flight WHERE flight_id = ?
+sql.flight.findByFlightNumber=SELECT flight_id, flight_number, source, destination, departure_time, arrival_time, capacity, price_per_seat FROM flight WHERE flight_number = ?
+sql.flight.findAll=SELECT flight_id, flight_number, source, destination, departure_time, arrival_time, capacity, price_per_seat FROM flight
+sql.flight.findBySourceAndDestination=SELECT flight_id, flight_number, source, destination, departure_time, arrival_time, capacity, price_per_seat FROM flight WHERE source = ? AND destination = ?
+sql.flight.update=UPDATE flight SET flight_number = ?, source = ?, destination = ?, departure_time = ?, arrival_time = ?, capacity = ?, price_per_seat = ? WHERE flight_id = ?
+sql.flight.deleteById=DELETE FROM flight WHERE flight_id = ?
+
+# Common dynamic SQL templates
+sql.common.resolveTableName=SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (%s)
+
+# Booking service
+sql.booking.getFlight=SELECT flight_id, flight_number, source, destination, departure_time, arrival_time, capacity, price_per_seat FROM flight WHERE flight_id = ?
+sql.booking.getAvailableSeatsByInstance=SELECT available_seats FROM flight_instance WHERE flight_instance_id = ?
+sql.booking.decrementAvailableSeats=UPDATE flight_instance SET available_seats = available_seats - ? WHERE flight_instance_id = ? AND available_seats >= ?
+sql.booking.insertBooking=INSERT INTO booking (user_id, flight_instance_id, booking_date, seats, total_price, status) VALUES (?, ?, ?, ?, ?, 'CONFIRMED')
+sql.booking.getBookingTicket=SELECT b.booking_id AS bookingId, f.flight_number AS flightNumber, b.booking_date AS journeyDate, b.seats AS seats, b.total_price AS totalPrice, b.status AS status FROM booking b JOIN flight_instance fi ON b.flight_instance_id = fi.flight_instance_id JOIN flight f ON fi.flight_id = f.flight_id WHERE b.booking_id = ? AND b.user_id = ?
+sql.booking.findFlightInstanceIds=SELECT flight_instance_id FROM flight_instance WHERE flight_id = ? AND journey_date = ?
+sql.booking.insertFlightInstance=INSERT INTO flight_instance (flight_id, journey_date, available_seats) VALUES (?, ?, ?)
+sql.booking.findLatestFlightInstanceId=SELECT flight_instance_id FROM flight_instance WHERE flight_id = ? AND journey_date = ? ORDER BY flight_instance_id DESC LIMIT 1
+sql.booking.insertTicketByTable=INSERT INTO %s (booking_id, passenger_name, gender, age, seat_no, status) VALUES (?, ?, ?, ?, ?, 'CONFIRMED')
+sql.booking.insertPassengerByTable=INSERT INTO %s (booking_id, full_name, age, gender) VALUES (?, ?, ?, ?)
+
+# User controller
+sql.user.bookings=SELECT b.booking_id AS bookingId, f.flight_number AS flightNumber, b.booking_date AS journeyDate, b.status AS status FROM booking b JOIN flight_instance fi ON b.flight_instance_id = fi.flight_instance_id JOIN flight f ON fi.flight_id = f.flight_id WHERE b.user_id = ? ORDER BY b.booking_id DESC
+sql.user.ticket=SELECT b.booking_id AS bookingId, f.flight_number AS flightNumber, b.booking_date AS journeyDate, b.seats AS seats, b.total_price AS totalPrice, b.status AS status FROM booking b JOIN flight_instance fi ON b.flight_instance_id = fi.flight_instance_id JOIN flight f ON fi.flight_id = f.flight_id WHERE b.booking_id = ? AND b.user_id = ?
+sql.user.ticketRowsByTable=SELECT passenger_name, age, gender, seat_no, status FROM %s WHERE booking_id = ? ORDER BY pnr_no
+sql.user.ticketRowsByTableFallback=SELECT pnr_no, passenger_name, age, gender, seat_no, status FROM %s WHERE booking_id = ? ORDER BY pnr_no
+sql.user.passengerRowsByTable=SELECT full_name, age, gender FROM %s WHERE booking_id = ?
+sql.user.selectBookingForCancel=SELECT flight_instance_id, seats, status FROM booking WHERE booking_id = ? AND user_id = ?
+sql.user.cancelBooking=UPDATE booking SET status = 'CANCELLED' WHERE booking_id = ? AND user_id = ? AND status = 'CONFIRMED'
+sql.user.cancelAllTicketsByTable=UPDATE %s SET status = 'CANCELLED' WHERE booking_id = ?
+sql.user.incrementAvailableSeatsByCount=UPDATE flight_instance SET available_seats = available_seats + ? WHERE flight_instance_id = ?
+sql.user.selectBookingForSingleTicketCancel=SELECT booking_id, flight_instance_id, seats, total_price, status FROM booking WHERE booking_id = ? AND user_id = ?
+sql.user.selectTicketStatusByTable=SELECT status FROM %s WHERE booking_id = ? AND pnr_no = ?
+sql.user.cancelSingleTicketByTable=UPDATE %s SET status = 'CANCELLED' WHERE booking_id = ? AND pnr_no = ? AND status = 'CONFIRMED'
+sql.user.updateBookingAfterSingleTicketCancel=UPDATE booking SET seats = ?, total_price = ?, status = ? WHERE booking_id = ? AND user_id = ?
+sql.user.incrementAvailableSeatsByOne=UPDATE flight_instance SET available_seats = available_seats + 1 WHERE flight_instance_id = ?
+
+# Admin controller
+sql.admin.detectBookingTableExists=SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?
+sql.admin.getTableColumns=SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?
+sql.admin.analytics.base=SELECT f.flight_number AS flightNumber, DATE(b.`%s`) AS journeyDate, %s AS totalPassengers, %s AS totalBookings, %s AS totalRevenue, MIN(DATEDIFF(DATE(b.`%s`), CURDATE())) AS daysUntilJourney FROM `%s` b %s
+sql.admin.analytics.upcomingFilter= WHERE DATE(b.`%s`) >= CURDATE()
+sql.admin.analytics.completedFilter= WHERE DATE(b.`%s`) < CURDATE()
+sql.admin.analytics.groupBy= GROUP BY f.flight_number, DATE(b.`%s`)
+sql.admin.analytics.orderByUpcoming= ORDER BY DATE(b.`%s`) ASC
+sql.admin.analytics.orderByCompleted= ORDER BY DATE(b.`%s`) DESC
+
+# Database check controller
+sql.db.health.ping=SELECT 1
+sql.db.health.usersCount=SELECT COUNT(*) FROM users
+sql.db.ticketCheck.bookingCount=SELECT COUNT(*) FROM booking WHERE booking_id = ?
+sql.db.ticketCheck.ticketCount=SELECT COUNT(*) FROM ticket WHERE booking_id = ?
+sql.db.ticketCheck.ticketRows=SELECT pnr_no, booking_id, passenger_name, gender, age, seat_no, status, created_at FROM ticket WHERE booking_id = ? ORDER BY pnr_no

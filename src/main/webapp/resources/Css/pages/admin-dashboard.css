@@ -1,0 +1,13 @@
+﻿body { background: #f3f6fb; }
+    .panel { border-radius: 1rem; border: 1px solid #e8edf4; }
+    .feature-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      margin: 0 auto 0.75rem;
+    }
+    .add-icon { background: #e7f0ff; color: #2563eb; }
+    .view-icon { background: #e9f9ef; color: #16a34a; }

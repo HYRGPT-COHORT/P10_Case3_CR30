@@ -1,0 +1,159 @@
+﻿* {
+  box-sizing: border-box;
+}
+
+.hero {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.2), transparent 32%),
+    linear-gradient(140deg, #0059b8, #003e82 70%);
+  color: #fff;
+  text-align: center;
+  padding: 76px 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  top: -170px;
+  right: -90px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 2.8vw, 2.9rem);
+  margin-bottom: 12px;
+  letter-spacing: 0.4px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero p {
+  margin-bottom: 0;
+  font-size: 1.08rem;
+  max-width: 620px;
+  margin-inline: auto;
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+}
+
+.search-section {
+  margin: -34px auto 0;
+  padding: 24px;
+  box-shadow: 0 14px 30px rgba(14, 34, 62, 0.16);
+  position: relative;
+  z-index: 2;
+}
+
+.search-title {
+  font-size: 1.42rem;
+  color: #10233a;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 1fr)) auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: #2a3b52;
+}
+
+.form-group input {
+  min-height: 46px;
+  font-size: 0.95rem;
+}
+
+.search-btn {
+  min-height: 46px;
+  min-width: 126px;
+  font-size: 0.95rem;
+}
+
+.search-btn:hover {
+  opacity: 0.97;
+}
+
+.features {
+  margin: 34px auto 24px;
+  padding: 0;
+}
+
+.features h2 {
+  text-align: center;
+  margin-bottom: 22px;
+  color: #1f2937;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.feature-card {
+  padding: 20px;
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  border: 1px solid #d4dee8;
+  border-radius: 12px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px rgba(14, 34, 62, 0.14);
+}
+
+.feature-card h3 {
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  margin: 0;
+  color: #4b5563;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 58px 14px;
+  }
+
+  .search-section {
+    margin-top: -22px;
+    padding: 18px;
+  }
+
+  .search-form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .hero h1 {
+    font-size: 1.72rem;
+  }
+
+  .hero p {
+    font-size: 0.97rem;
+  }
+}
